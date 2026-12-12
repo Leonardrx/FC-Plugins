@@ -20,18 +20,33 @@ struct Layout {
 
 // Returns the native layout for an exact image profile, or nullopt if unsupported.
 std::optional<Layout> select_layout(std::string_view profile) {
-    if (profile != "BF2.GOG.59EDF52B") {
+    if (profile != "BF2.GOG.59EDF52B" && profile != "BF2.Steam.59EDE353") {
         return std::nullopt;
+    }
+        
+    std::uint32_t event_budget_rva;  
+    std::uint32_t object_budget_rva; 
+    std::uint32_t stock_budget_rva;
+
+    if (profile == "BF2.GOG.59EDF52B") {
+        event_budget_rva = 0x001BFE4A;
+        object_budget_rva = 0x001CE71C;
+        stock_budget_rva = 0x003E9268;
+    }
+    else {
+        event_budget_rva = 0x001BEEBA;
+        object_budget_rva = 0x001CD79C;
+        stock_budget_rva = 0x003E8254;
     }
 
     return Layout{
-        .event_budget = {.rva = 0x001BFE4A, .name = "event update budget", .evidence = fc::exact_bytes({0x8B, 0x0D})},
-        .object_budget = {.rva = 0x001CE71C,
-                          .name = "object update budget",
-                          .evidence = fc::masked_bytes({0x69, 0x05, 0, 0, 0, 0, 0x20, 0x03, 0x00, 0x00},
-                                                       {0xFF, 0xFF, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF})},
-        .stock_budget = 0x003E9268,
-    };
+        .event_budget = {.rva = event_budget_rva, .name = "event update budget", .evidence = fc::exact_bytes({0x8B, 0x0D})},
+        .object_budget = {.rva = object_budget_rva,
+                        .name = "object update budget",
+                        .evidence = fc::masked_bytes({0x69, 0x05, 0, 0, 0, 0, 0x20, 0x03, 0x00, 0x00},
+                                                    {0xFF, 0xFF, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF})},
+        .stock_budget = stock_budget_rva,
+        };
 }
 
 struct Handler {
@@ -64,7 +79,7 @@ fc::Patch definition() {
                      .description = "Give ordinary server updates more room for object state and nearby ordnance events.",
                      .category = "Networking",
                      .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B"}, fc::Role::Server)}};
+                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
 }
 
 } // namespace fc_plugins::object_budget

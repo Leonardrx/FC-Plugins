@@ -48,6 +48,13 @@ if(NOT TARGET opus)
                          "${CMAKE_CURRENT_BINARY_DIR}/opus" EXCLUDE_FROM_ALL)
         # Enable Opus's blind bandwidth extension for voice decoding.
         target_compile_definitions(opus PRIVATE ENABLE_OSCE_BWE)
+        # MSVC 14.5x (VS 2026) crashes with C1001 in the back end when it optimizes
+        # the SSE-emulated AVX helpers in dnn/vec_avx.h for 32-bit. /arch:IA32 keeps
+        # the explicit SSE intrinsics but routes scalar math off the crashing path;
+        # nnet_avx2.c still gets its own /arch:AVX2 from the opus build.
+        if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+            target_compile_options(opus PRIVATE "/arch:IA32")
+        endif()
     endblock()
 endif()
 
@@ -87,6 +94,18 @@ add_library(fusioncutter_multiplayer_patches STATIC
     soldier_state_sync/patch.cpp soldier_state_sync/layout.cpp soldier_state_sync/rotation.cpp soldier_state_sync/trigger.cpp
     saber_sound_fix/patch.cpp
     footstep_tracking_fix/patch.cpp
+    infinite_sprint_patch/patch.cpp
+    speedpack_patch/patch.cpp
+    spawn_delay/patch.cpp
+    spawn_jump_fix/patch.cpp
+    distance_lag_fix/patch.cpp
+    object_budget/patch.cpp
+    name_bug_fix/patch.cpp
+    map_hang_fix/patch.cpp
+    vote_exploit_fix/patch.cpp
+    waitlate_grace/patch.cpp
+    update_scheduling/patch.cpp update_scheduling/handler.cpp update_scheduling/layout.cpp update_scheduling/send_window.cpp
+    selfhost_tps/patch.cpp
 )
 target_link_libraries(fusioncutter_multiplayer_patches PRIVATE ws2_32 fusioncutter_direct_transport)
 

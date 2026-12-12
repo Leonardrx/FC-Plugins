@@ -9,7 +9,7 @@ fc::Patch definition() {
                      .description = "Send game updates to every client every turn instead of staggering them.",
                      .category = "Networking",
                      .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B"}, fc::Role::Server)}};
+                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B"}, fc::Role::All)}};
 }
 
 } // namespace fc_plugins::update_scheduling

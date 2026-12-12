@@ -39,29 +39,62 @@ struct Layout {
 
 // Returns the native layout for an exact image profile, or nullopt if unsupported.
 std::optional<Layout> select_layout(std::string_view profile) {
-    if (profile != "BF2.GOG.59EDF52B") {
+    if (profile != "BF2.GOG.59EDF52B" && profile != "BF2.Steam.59EDE353") {
         return std::nullopt;
     }
 
+    std::uint32_t set_waitlate_rva;
+    std::uint32_t nowaitlate_argument_rva;
+    std::uint32_t nowaitlate_reply_rva;
+    std::uint32_t startup_nowaitlate_store_rva;
+    std::uint32_t disabled_reply_rva;
+    std::uint32_t enabled_reply_rva;
+    std::uint32_t turn_rate_rva;
+    std::uint32_t grace_calculation_rva;
+    std::uint32_t waitlate_rva;
+
+    if (profile == "BF2.GOG.59EDF52B") {
+        set_waitlate_rva = 0x001BB520;
+        nowaitlate_argument_rva = 0x001B01DF;
+        nowaitlate_reply_rva = 0x001B01E9;
+        startup_nowaitlate_store_rva = 0x00079C0E;
+        disabled_reply_rva = 0x003ABC78;
+        enabled_reply_rva = 0x003ABC9C;
+        turn_rate_rva = 0x01A66048;
+        grace_calculation_rva = 0x001BAAD4;
+        waitlate_rva = 0x01A64400;
+    }
+    else {
+        set_waitlate_rva = 0x001BA570;
+        nowaitlate_argument_rva = 0x001AF23F;
+        nowaitlate_reply_rva = 0x001AF249;
+        startup_nowaitlate_store_rva = 0x00079C0E;
+        disabled_reply_rva = 0x003AADBC;
+        enabled_reply_rva = 0x003AADE0;
+        turn_rate_rva = 0x01A64B54;
+        grace_calculation_rva = 0x001B9B24;
+        waitlate_rva = 0x01A62F50;
+    }
+
     return Layout{
-        .set_waitlate = {.rva = 0x001BB520},
-        .nowaitlate_argument = {.rva = 0x001B01DF, .name = "nowaitlate argument", .evidence = fc::exact_bytes({0x6A, 0x00})},
+        .set_waitlate = {.rva = set_waitlate_rva},
+        .nowaitlate_argument = {.rva = nowaitlate_argument_rva, .name = "nowaitlate argument", .evidence = fc::exact_bytes({0x6A, 0x00})},
         // The remote branch pushes the disabled reply; the startup parser directly clears the same waitlate flag.
-        .nowaitlate_reply = {.rva = 0x001B01E9,
+        .nowaitlate_reply = {.rva = nowaitlate_reply_rva,
                              .name = "nowaitlate reply",
                              .evidence = fc::masked_bytes({0x68, 0, 0, 0, 0}, {0xFF, 0, 0, 0, 0})},
-        .startup_nowaitlate_store = {.rva = 0x00079C0E,
+        .startup_nowaitlate_store = {.rva = startup_nowaitlate_store_rva,
                                      .name = "startup nowaitlate store",
                                      .evidence = fc::masked_bytes({0xC6, 0x05, 0, 0, 0, 0, 0x00}, {0xFF, 0xFF, 0, 0, 0, 0, 0xFF})},
-        .disabled_reply = 0x003ABC78,
-        .enabled_reply = 0x003ABC9C,
-        .turn_rate = {.rva = 0x01A66048, .name = "netTurnsPerSecond"},
-        .grace_calculation = {.rva = 0x001BAAD4,
+        .disabled_reply = disabled_reply_rva,
+        .enabled_reply = enabled_reply_rva,
+        .turn_rate = {.rva = turn_rate_rva, .name = "netTurnsPerSecond"},
+        .grace_calculation = {.rva = grace_calculation_rva,
                               .name = "late input grace calculation",
                               .evidence = fc::masked_bytes(
                                   {0x0F, 0xB6, 0x05, 0, 0, 0, 0, 0x85, 0xC0, 0x75, 0x07, 0xC7, 0x45, 0xE8, 0x00, 0x00, 0x00, 0x00},
                                   {0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF})},
-        .waitlate = 0x01A64400,
+        .waitlate = waitlate_rva,
     };
 }
 
@@ -164,7 +197,7 @@ fc::Patch definition() {
                      .description = "Enables waitlate and sets its grace from the simulation turn rate.",
                      .category = "Networking",
                      .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B"}, fc::Role::Server)}};
+                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
 }
 
 } // namespace fc_plugins::waitlate_grace

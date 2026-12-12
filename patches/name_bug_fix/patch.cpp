@@ -23,20 +23,38 @@ struct Layout {
 
 // Returns the native layout for an exact image profile, or nullopt if unsupported.
 std::optional<Layout> select_layout(std::string_view profile) {
-    if (profile != "BF2.GOG.59EDF52B") {
+    if (profile != "BF2.GOG.59EDF52B" && profile != "BF2.Steam.59EDE353") {
         return std::nullopt;
     }
 
+    std::uint32_t set_not_playing_rva;
+    std::uint32_t warmup_departure_rva;
+    std::uint32_t post_load_timeout_rva;
+    std::uint32_t netcomm_disconnect_rva;
+
+    if (profile == "BF2.GOG.59EDF52B") {
+        set_not_playing_rva = 0x001B9440;
+        warmup_departure_rva = 0x001DDFDF;
+        post_load_timeout_rva = 0x001E42E4;
+        netcomm_disconnect_rva = 0x001B3A90;
+    }
+    else {
+        set_not_playing_rva = 0x001B8490;
+        warmup_departure_rva = 0x001DCF2F;
+        post_load_timeout_rva = 0x001E3234;
+        netcomm_disconnect_rva = 0x001B2AF0;
+    }
+
     return Layout{
-        .set_not_playing = {.rva = 0x001B9440},
-        .warmup_departure = {.rva = 0x001DDFDF,
+        .set_not_playing = {.rva = set_not_playing_rva},
+        .warmup_departure = {.rva = warmup_departure_rva,
                              .name = "warmup dropped player",
                              .evidence = fc::direct_call_to(
-                                 fc::Location{.image = "BF2.GOG.59EDF52B", .rva = 0x001B3A90, .name = "NetComm::Disconnect"})},
-        .post_load_timeout = {.rva = 0x001E42E4,
+                                 fc::Location{.image = std::string{profile}, .rva = netcomm_disconnect_rva, .name = "NetComm::Disconnect"})},
+        .post_load_timeout = {.rva = post_load_timeout_rva,
                               .name = "post-load player timeout",
                               .evidence = fc::direct_call_to(
-                                  fc::Location{.image = "BF2.GOG.59EDF52B", .rva = 0x001B3A90, .name = "NetComm::Disconnect"})},
+                                  fc::Location{.image = std::string{profile}, .rva = netcomm_disconnect_rva, .name = "NetComm::Disconnect"})},
     };
 }
 
@@ -76,7 +94,7 @@ fc::Patch definition() {
             "Fixes the bug where players that leave during warmup are not properly cleaned up and another player can inherit their name.",
         .category = "Server",
         .enabled = true,
-        .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B"}, fc::Role::Server)}};
+        .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
 }
 
 } // namespace fc_plugins::name_bug_fix

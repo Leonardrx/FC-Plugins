@@ -22,13 +22,25 @@ struct Layout {
 
 // Returns the native layout for an exact image profile, or nullopt if unsupported.
 std::optional<Layout> select_layout(std::string_view profile) {
-    if (profile != "BF2.GOG.59EDF52B") {
+    if (profile != "BF2.GOG.59EDF52B" && profile != "BF2.Steam.59EDE353") {
         return std::nullopt;
     }
 
+    std::uint32_t winning_teams_rva;
+    std::uint32_t completion_check_rva;
+
+    if (profile == "BF2.GOG.59EDF52B") {
+        winning_teams_rva = 0x01AB1054;
+        completion_check_rva = 0x001B607D;
+    }
+    else {
+        winning_teams_rva = 0x01AAFCA0;
+        completion_check_rva = 0x001B50CD;
+    }
+
     return Layout{
-        .winning_teams = {.rva = 0x01AB1054, .name = "Team::sWinningTeams"},
-        .completion_check = {.rva = 0x001B607D,
+        .winning_teams = {.rva = winning_teams_rva, .name = "Team::sWinningTeams"},
+        .completion_check = {.rva = completion_check_rva,
                              .name = "NetGame::IsGameOver network completion check",
                              .evidence = fc::exact_bytes({0x85, 0xC0, 0x75, 0x07, 0xB0, 0x01, 0xE9, 0xC9, 0x00, 0x00, 0x00})},
     };
@@ -97,7 +109,7 @@ fc::Patch definition() {
                      .description = "Prevents the server from getting stuck in-between maps waiting for client packets.",
                      .category = "Server",
                      .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B"}, fc::Role::Server)}};
+                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
 }
 
 } // namespace fc_plugins::map_hang_fix

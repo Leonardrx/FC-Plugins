@@ -17,14 +17,23 @@ struct Layout {
 
 // Returns the native layout for an exact image profile, or nullopt if unsupported.
 std::optional<Layout> select_layout(std::string_view profile) {
-    if (profile != "BF2.GOG.59EDF52B") {
+    if (profile != "BF2.GOG.59EDF52B" && profile != "BF2.Steam.59EDE353") {
         return std::nullopt;
     }
 
+    std::uint32_t move_limit_rva;
+
+    if (profile == "BF2.GOG.59EDF52B") {
+        move_limit_rva = 0x001D38B5;
+    }
+    else {
+        move_limit_rva = 0x001D2935;
+    }
+
     return Layout{
-        .move_limit = {.rva = 0x001D38B5,
-                       .name = "nearest player move limit",
-                       .evidence = fc::exact_bytes({0xC7, 0x45, 0xE4, 0x05, 0x00, 0x00, 0x00})},
+        .move_limit = {.rva = move_limit_rva,
+                    .name = "nearest player move limit",
+                    .evidence = fc::exact_bytes({0xC7, 0x45, 0xE4, 0x05, 0x00, 0x00, 0x00})},
     };
 }
 
@@ -50,7 +59,7 @@ fc::Patch definition() {
                      .description = "Increases the default player move limit from 5 to 32.",
                      .category = "Networking",
                      .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B"}, fc::Role::Server)}};
+                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
 }
 
 } // namespace fc_plugins::distance_lag_fix

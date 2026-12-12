@@ -51,21 +51,54 @@ struct Layout {
 
 // Returns the native layout for an exact image profile, or nullopt if unsupported.
 std::optional<Layout> select_layout(std::string_view profile) {
-    if (profile != "BF2.GOG.59EDF52B") {
+    if (profile != "BF2.GOG.59EDF52B" && profile != "BF2.Steam.59EDE353") {
         return std::nullopt;
     }
 
+    std::uint32_t is_playing_rva;
+    std::uint32_t character_by_player_rva;
+    std::uint32_t manager_reference_rva;
+    std::uint32_t players_reference_rva;
+    std::uint32_t spawn_manager_rva;
+    std::uint32_t maximum_players_rva;
+    std::uint32_t warmup_branch_rva;
+    std::uint32_t vanish_players_rva;
+    std::uint32_t vanish_players_call_to_rva;
+
+    if (profile == "BF2.GOG.59EDF52B") {
+        is_playing_rva = 0x001C4530;
+        character_by_player_rva = 0x00029430;
+        manager_reference_rva = 0x0018D61E;
+        players_reference_rva = 0x001C50EB;
+        spawn_manager_rva = 0x01AB0FE8;
+        maximum_players_rva = 0x01A64408;
+        warmup_branch_rva = 0x001C4F35;
+        vanish_players_rva = 0x001C4F37;
+        vanish_players_call_to_rva = 0x001C50D0;
+    }
+    else {
+        is_playing_rva = 0x001C35A0;
+        character_by_player_rva = 0x00029470;
+        manager_reference_rva = 0x0018C66E;
+        players_reference_rva = 0x001C415B;
+        spawn_manager_rva = 0x01AAFB34;
+        maximum_players_rva = 0x01A62F58;
+        warmup_branch_rva = 0x001C3FA5;
+        vanish_players_rva = 0x001C3FA7;
+        vanish_players_call_to_rva = 0x001C4140;
+    }
+
     return Layout{
-        .is_playing = {.rva = 0x001C4530, .name = "NetGame::IsPlaying"},
-        .character_by_player = {.rva = 0x00029430, .name = "Character::GetByPlayer"},
-        .manager_reference = {.rva = 0x0018D61E, .name = "spawn manager load", .evidence = fc::exact_bytes({0x8B, 0x0D})},
-        .players_reference = {.rva = 0x001C50EB, .name = "player limit comparison", .evidence = fc::exact_bytes({0x3B, 0x0D})},
-        .spawn_manager = {.rva = 0x01AB0FE8},
-        .maximum_players = {.rva = 0x01A64408},
-        .warmup_branch = {.rva = 0x001C4F35, .name = "warmup timer branch", .evidence = fc::exact_bytes({0x7E, 0x1D})},
-        .vanish_players = {.rva = 0x001C4F37,
+        .is_playing = {.rva = is_playing_rva, .name = "NetGame::IsPlaying"},
+        .character_by_player = {.rva = character_by_player_rva, .name = "Character::GetByPlayer"},
+        .manager_reference = {.rva = manager_reference_rva, .name = "spawn manager load", .evidence = fc::exact_bytes({0x8B, 0x0D})},
+        .players_reference = {.rva = players_reference_rva, .name = "player limit comparison", .evidence = fc::exact_bytes({0x3B, 0x0D})},
+        .spawn_manager = {.rva = spawn_manager_rva},
+        .maximum_players = {.rva = maximum_players_rva},
+        .warmup_branch = {.rva = warmup_branch_rva, .name = "warmup timer branch", .evidence = fc::exact_bytes({0x7E, 0x1D})},
+        .vanish_players = {.rva = vanish_players_rva,
                            .name = "warmup player removal",
-                           .evidence = fc::direct_call_to(fc::Location{.image = "BF2.GOG.59EDF52B", .rva = 0x001C50D0})},
+                           .evidence = fc::direct_call_to(fc::Location{.image = std::string{profile}, .rva = vanish_players_call_to_rva})},
     };
 }
 
@@ -170,7 +203,7 @@ fc::Patch definition() {
                      .description = "Fixes the bug where players can spawn right as warmup timer ends and skip the first wave.",
                      .category = "Server",
                      .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B"}, fc::Role::Server)}};
+                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
 }
 
 } // namespace fc_plugins::spawn_jump_fix

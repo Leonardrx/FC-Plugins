@@ -27,12 +27,14 @@ struct Layout {
 
 // Returns the native layout for an exact image profile, or nullopt if unsupported.
 std::optional<Layout> select_layout(std::string_view profile) {
-    if (profile != "BF2.GOG.59EDF52B") {
+    if (profile != "BF2.GOG.59EDF52B" && profile != "BF2.Steam.59EDE353") {
         return std::nullopt;
     }
 
+    const std::uint32_t fire_rva = profile == "BF2.GOG.59EDF52B" ? 0x00284C90 : 0x00283c20;
+
     return Layout{
-        .fire = {.rva = 0x00284C90, .name = "WeaponDispenser::Fire"},
+        .fire = {.rva = fire_rva, .name = "WeaponDispenser::Fire"},
     };
 }
 
@@ -75,7 +77,7 @@ fc::Patch definition() {
                      .description = "Fixes the bug where players can throw glitched detpacks at very high speeds.",
                      .category = "Multiplayer",
                      .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B"}, fc::Role::Server)}};
+                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
 }
 
 } // namespace fc_plugins::speedpack_patch

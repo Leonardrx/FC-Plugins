@@ -19,13 +19,25 @@ struct Layout {
 
 // Returns the native layout for an exact image profile, or nullopt if unsupported.
 std::optional<Layout> select_layout(std::string_view profile) {
-    if (profile != "BF2.GOG.59EDF52B") {
+    if (profile != "BF2.GOG.59EDF52B" && profile != "BF2.Steam.59EDE353") {
         return std::nullopt;
     }
 
+    std::uint32_t spawn_delay_rva;
+    std::uint32_t stock_delay_rva;
+
+    if (profile == "BF2.GOG.59EDF52B") {
+        spawn_delay_rva = 0x0018D605;
+        stock_delay_rva = 0x003B3228;
+    }
+    else {
+        spawn_delay_rva = 0x0018C655;
+        stock_delay_rva = 0x003B22B0;
+    }
+    
     return Layout{
-        .spawn_delay = {.rva = 0x0018D605, .name = "spawn delay load", .evidence = fc::exact_bytes({0xF3, 0x0F, 0x10, 0x0D})},
-        .stock_delay = 0x003B3228,
+        .spawn_delay = {.rva = spawn_delay_rva, .name = "spawn delay load", .evidence = fc::exact_bytes({0xF3, 0x0F, 0x10, 0x0D})},
+        .stock_delay = stock_delay_rva,
     };
 }
 
@@ -75,7 +87,7 @@ fc::Patch definition() {
                                                                  "0 removes the wave delay; other spawn requirements still apply.")
                                                          .environment("SPAWN_TIMER")
                                                          .range(0.0F, std::numeric_limits<float>::max())}),
-        .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B"}, fc::Role::Server)}};
+        .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
 }
 
 } // namespace fc_plugins::spawn_delay

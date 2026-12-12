@@ -36,14 +36,14 @@ struct Layout {
 
 // Returns the native layout for an exact image profile, or nullopt if unsupported.
 std::optional<Layout> select_layout(std::string_view profile) {
-    if (profile != "BF2.GOG.59EDF52B") {
+    if (profile != "BF2.GOG.59EDF52B" && profile != "BF2.Steam.59EDE353") {
         return std::nullopt;
     }
 
     return Layout{
         .sprint_roll = {.rva = 0x000EB146,
                         .name = "sprint roll request",
-                        .evidence = fc::direct_call_to(fc::Location{.image = "BF2.GOG.59EDF52B", .rva = 0x000EDD30})},
+                        .evidence = fc::direct_call_to(fc::Location{.image = std::string{profile}, .rva = 0x000EDD30})},
     };
 }
 
@@ -124,7 +124,7 @@ fc::Patch definition() {
                          "Fixes the infinite sprint bug where players can glitch their stamina bar to run without losing stamina.",
                      .category = "Multiplayer",
                      .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B"}, fc::Role::Server)}};
+                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
 }
 
 } // namespace fc_plugins::infinite_sprint_patch

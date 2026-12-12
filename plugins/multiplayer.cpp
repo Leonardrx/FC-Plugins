@@ -17,6 +17,18 @@
 #include "../patches/direct_transport/patch.hpp"
 #include "../patches/saber_sound_fix/patch.hpp"
 #include "../patches/footstep_tracking_fix/patch.hpp"
+#include "../patches/infinite_sprint_patch/patch.hpp"
+#include "../patches/speedpack_patch/patch.hpp"
+#include "../patches/spawn_delay/patch.hpp"
+#include "../patches/spawn_jump_fix/patch.hpp"
+#include "../patches/distance_lag_fix/patch.hpp"
+#include "../patches/object_budget/patch.hpp"
+#include "../patches/name_bug_fix/patch.hpp"
+#include "../patches/map_hang_fix/patch.hpp"
+#include "../patches/vote_exploit_fix/patch.hpp"
+#include "../patches/waitlate_grace/patch.hpp"
+#include "../patches/update_scheduling/patch.hpp"
+#include "../patches/selfhost_tps/patch.hpp"
 
 #include <fc/plugin.hpp>
 
@@ -28,7 +40,7 @@ fc::Plugin build_plugin() {
     return {
         .id = "Multiplayer",
         .version = "development",
-        .categories = {{.id = "Multiplayer", .order = 100}, {.id = "Networking", .order = 200}},
+        .categories = {{.id = "Multiplayer", .order = 100}, {.id = "Networking", .order = 200}, {.id = "Server", .order = 300}},
         .patches =
             {
                 unlimited_bandwidth::definition(),
@@ -50,6 +62,18 @@ fc::Plugin build_plugin() {
                 direct_transport::definition(fc::Role::Client),
                 saber_sound_fix::definition(),
                 footstep_tracking_fix::definition(),
+                infinite_sprint_patch::definition(),
+                speedpack_patch::definition(),
+                spawn_delay::definition(),
+                spawn_jump_fix::definition(),
+                distance_lag_fix::definition(),
+                object_budget::definition(),
+                name_bug_fix::definition(),
+                map_hang_fix::definition(),
+                vote_exploit_fix::definition(),
+                waitlate_grace::definition(),
+                update_scheduling::definition(),
+                selfhost_tps::definition(),
             },
     };
 }

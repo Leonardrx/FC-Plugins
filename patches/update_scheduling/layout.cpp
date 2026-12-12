@@ -123,9 +123,20 @@ std::optional<Layout> select_layout(std::string_view profile) {
                 .rva = {0x01BA'5214},
                 .name = "netTime",
             },
-        .allocate_object_state = {.rva = {0x001B'5670}, .name = "NetObjStateMap::Alloc"},
-        .free_object_state = {.rva = {0x001B'5720}, .name = "NetObjStateMap::Free"},
-        .received_update_ack = {.rva = kReceivedUpdateAck, .name = "ReceivedUpdateAck"},
+        .allocate_object_state =
+            {
+                .rva = {0x001B'5670},
+                .name = "NetObjStateMap::Alloc"
+            },
+        .free_object_state =
+            {
+                .rva = {0x001B'5720},
+                .name = "NetObjStateMap::Free"
+            },
+        .received_update_ack =
+            {   .rva = kReceivedUpdateAck,
+                .name = "ReceivedUpdateAck"
+            },
         .network_create =
             {
                 .rva = {0x001B'33D0},
