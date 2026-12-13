@@ -105,7 +105,7 @@ class Transition {
     fc::Memory<void *> host_, join_, teams_;
     fc::Memory<void *> postload_host_, postload_join_;
     fc::Memory<std::uint32_t> setup_mode_;
-    fc::Memory<bool> team_selected_;
+    std::array<fc::Memory<bool>, 64> team_selected_;
     fc::Memory<std::uint8_t> shell_state_;
     fc::NativeFunction<TransitionDelete> host_delete_, join_delete_;
     fc::NativeFunction<TransitionCreate> create_;

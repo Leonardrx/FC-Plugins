@@ -51,7 +51,11 @@ void Transition::plan(fc::Plan &plan) {
     // SetStartTeam writes this array; Init resets the selected flag before mission postload.
     plan.check(sites->set_team + 0x4C, 4, fc::points_to(plan.at(sites->net_players + 0x158)));
     plan.check(sites->player_init + 0x337, 7, fc::exact_bytes({0xC6, 0x82, 0xD5, 0x01, 0, 0, 0}));
-    team_selected_ = plan.access<bool>(sites->net_players + 0x1D5, 63 * kNetPlayerStride + 1);
+    // One byte per NetPlayer keeps this reservation clear of the fields other patches own,
+    // such as UpdateScheduling's nextObjState pointer at +0x4 and RTT pair at +0x1C4.
+    for (std::size_t player = 0; player < team_selected_.size(); ++player) {
+        team_selected_[player] = plan.access<bool>(sites->net_players + 0x1D5 + player * kNetPlayerStride, 1);
+    }
     // Both shell readers change factions through this cdecl call; the override covers later network updates.
     plan.check(shell_sites->read_move + 0x115, 5, fc::direct_call_to(plan.at(sites->set_team)));
     plan.check(shell_sites->read_update + 0x696, 5, fc::direct_call_to(plan.at(sites->set_team)));
@@ -420,7 +424,7 @@ void Transition::resolve_teams() noexcept {
             if (team && connected_.call(player.slot).value_or(false)) {
                 static_cast<void>(set_team_.call(player.slot, team));
                 // Metagame rules lock teams. Mark the accepted choice so native auto-assign and requests retain it.
-                static_cast<void>(team_selected_.write(true, player.slot * kNetPlayerStride));
+                static_cast<void>(team_selected_[player.slot].write(true));
             }
         }
     }

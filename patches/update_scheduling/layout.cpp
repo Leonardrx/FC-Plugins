@@ -8,24 +8,74 @@ namespace fc_plugins::update_scheduling {
 namespace {
 
 constexpr std::string_view kGogImage = "BF2.GOG.59EDF52B";
+constexpr std::string_view kSteamImage = "BF2.Steam.59EDE353";
 
 // GOG NetPlayer records store nextObjState and the RTT mean/deviation at these offsets.
-constexpr std::uint32_t kPlayerStates{0x01AC'EF50};
-constexpr std::int32_t kPlayerStateStride = 0x208;
-constexpr std::int32_t kPendingStateOffset = 0x4;
-constexpr std::int32_t kRoundTripOffset = 0x1C4;
+std::uint32_t kPlayerStates;
+std::int32_t kPlayerStateStride = 0x208;
+std::int32_t kPendingStateOffset = 0x4;
+std::int32_t kRoundTripOffset = 0x1C4;
 
-constexpr std::uint32_t kGameLoopUpdate{0x0013'3140};
-constexpr std::uint32_t kSendToClients{0x001C'9C00};
-constexpr std::uint32_t kSentUpdate{0x001D'2DB0};
-constexpr std::uint32_t kReceivedUpdateAck{0x001D'2EB0};
-constexpr std::uint32_t kWriteObjects{0x001C'D6A0};
+std::uint32_t kGameLoopUpdate;
+std::uint32_t kSendToClients;
+std::uint32_t kSentUpdate;
+std::uint32_t kReceivedUpdateAck;
+std::uint32_t kWriteObjects;
+
+std::uint32_t kCurrentDestination;
+std::uint32_t kHostTurn;
+std::uint32_t kTurnRate;
+std::uint32_t kNetworkTime;
+std::uint32_t kAllocateObjectState;
+std::uint32_t kFreeObjectState;
+std::uint32_t kNetworkCreate;
 
 } // namespace
 
 std::optional<Layout> select_layout(std::string_view profile) {
-    if (profile != kGogImage) {
+    if (profile != kGogImage && profile != kSteamImage) {
         return std::nullopt;
+    }
+
+    if (profile == kGogImage) {
+        kPlayerStates = 0x01ACEF50;
+        kPlayerStateStride = 0x208;
+        kPendingStateOffset = 0x4;
+        kRoundTripOffset = 0x1C4;
+
+        kGameLoopUpdate = 0x00133140;
+        kSendToClients = 0x001C9C00;
+        kSentUpdate = 0x001D2DB0;
+        kReceivedUpdateAck = 0x001D2EB0;
+        kWriteObjects = 0x001CD6A0;
+
+        kCurrentDestination = 0x01BA9C2C;
+        kHostTurn = 0x01BA9C4C;
+        kTurnRate = 0x01A66048;
+        kNetworkTime = 0x01BA5214;
+        kAllocateObjectState = 0x001B5670;
+        kFreeObjectState = 0x001B5720;
+        kNetworkCreate = 0x001B33D0;
+    }
+    else {
+        kPlayerStates = 0x01ACDAA0;
+        kPlayerStateStride = 0x208;
+        kPendingStateOffset = 0x4;
+        kRoundTripOffset = 0x1C4;
+
+        kGameLoopUpdate = 0x001323E0;
+        kSendToClients = 0x001C8C80;
+        kSentUpdate = 0x001D1E30;
+        kReceivedUpdateAck = 0x001D1F30;
+        kWriteObjects = 0x001CC720;
+
+        kCurrentDestination = 0x01BA8778;
+        kHostTurn = 0x01BA8798;
+        kTurnRate = 0x01A64B54;
+        kNetworkTime = 0x01BA3D60;
+        kAllocateObjectState = 0x001F45D0;
+        kFreeObjectState = 0x001B4770;
+        kNetworkCreate = 0x001B2430;
     }
 
     Layout layout{
@@ -33,7 +83,7 @@ std::optional<Layout> select_layout(std::string_view profile) {
             {
                 .rva = (kGameLoopUpdate + 0x7BA),
                 .name = "dedicated renderer call",
-                .evidence = fc::exact_bytes({0xE8, 0x11, 0xA8, 0x18, 0x00}),
+                .evidence = fc::exact_bytes({0xE8}),
             },
         .client_visit_count =
             {
@@ -45,7 +95,7 @@ std::optional<Layout> select_layout(std::string_view profile) {
             {
                 .rva = (kSentUpdate + 0x41),
                 .name = "send timestamp for ACK storage",
-                .evidence = fc::exact_bytes({0xE8, 0x4A, 0x0A, 0xFE, 0xFF}),
+                .evidence = fc::exact_bytes({0xE8}),
             },
         .acknowledgement_resume =
             {
@@ -89,7 +139,7 @@ std::optional<Layout> select_layout(std::string_view profile) {
             {
                 .rva = (kSendToClients + 0x15D),
                 .name = "continue destination checks",
-                .evidence = fc::exact_bytes({0xE8, 0xBE, 0x7E, 0xF6, 0xFF}),
+                .evidence = fc::exact_bytes({0xE8}),
             },
         .next_destination =
             {
@@ -105,32 +155,32 @@ std::optional<Layout> select_layout(std::string_view profile) {
             },
         .current_destination =
             {
-                .rva = {0x01BA'9C2C},
+                .rva = kCurrentDestination,
                 .name = "curDst",
             },
         .host_turn =
             {
-                .rva = {0x01BA'9C4C},
+                .rva = kHostTurn,
                 .name = "current host turn",
             },
         .turn_rate =
             {
-                .rva = {0x01A6'6048},
+                .rva = kTurnRate,
                 .name = "simulation turns per second",
             },
         .network_time =
             {
-                .rva = {0x01BA'5214},
+                .rva = kNetworkTime,
                 .name = "netTime",
             },
         .allocate_object_state =
             {
-                .rva = {0x001B'5670},
+                .rva = kAllocateObjectState,
                 .name = "NetObjStateMap::Alloc"
             },
         .free_object_state =
             {
-                .rva = {0x001B'5720},
+                .rva = kFreeObjectState,
                 .name = "NetObjStateMap::Free"
             },
         .received_update_ack =
@@ -139,7 +189,7 @@ std::optional<Layout> select_layout(std::string_view profile) {
             },
         .network_create =
             {
-                .rva = {0x001B'33D0},
+                .rva = kNetworkCreate,
                 .name = "NetComm::Create",
                 .evidence = fc::exact_bytes({0x55, 0x8B, 0xEC, 0x83, 0xE4, 0xF8}),
             },
