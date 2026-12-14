@@ -38,6 +38,7 @@ Gameplay and networking fixes.
 | [DirectTransport](patches/direct_transport) | Restores direct UDP connections instead of using GalaxyPeer for game traffic. |
 | [SaberSoundFix](patches/saber_sound_fix) | Prevents lightsaber ignition and shutdown sounds from being cut off. |
 | [FootstepTrackingFix](patches/footstep_tracking_fix) | Prevents duplicated footstep sounds particularly when landing. |
+| [SelfhostTps](patches/selfhost_tps) | Patches your selfhost to run at 30 TPS instead of 20. |
 
 | Patch | Steam | GOG | Mod Tools |
 | --- | --- | --- | --- |
@@ -60,10 +61,11 @@ Gameplay and networking fixes.
 | DirectTransport | Client | Client | — |
 | SaberSoundFix | Client | Client | — |
 | FootstepTrackingFix | Client | Client | — |
+| SelfhostTps | Client | Client | — |
 
 ### Server
 
-Patches for dedicated servers. Most patches also work on selfhosts.
+Patches for dedicated servers. Most patches also work on selfhosts. To use them on a selfhost you just need the Multiplayer.dll.
 
 | Patch | What it does |
 | --- | --- |
@@ -90,17 +92,17 @@ Patches for dedicated servers. Most patches also work on selfhosts.
 
 | Patch | Steam | GOG | Classic Collection |
 | --- | --- | --- | --- |
-| InfiniteSprintPatch | — | Server | — |
-| SpeedpackPatch | — | Server | — |
-| SpawnDelay | — | Server | — |
-| SpawnJumpFix | — | Server | — |
-| DistanceLagFix | — | Server | — |
-| ObjectBudget | — | Server | — |
-| NameBugFix | — | Server | — |
-| MapHangFix | — | Server | — |
+| InfiniteSprintPatch | Server | Server | — |
+| SpeedpackPatch | Server | Server | — |
+| SpawnDelay | Server | Server | — |
+| SpawnJumpFix | Server | Server | — |
+| DistanceLagFix | Server | Server | — |
+| ObjectBudget | Server | Server | — |
+| NameBugFix | Server | Server | — |
+| MapHangFix | Server | Server | — |
 | VoteExploitFix | — | Server | — |
-| WaitlateGrace | — | Server | — |
-| UpdateScheduling | — | Server | — |
+| WaitlateGrace | Server | Server | — |
+| UpdateScheduling | Server | Server | — |
 | ServerLoopRate | Server | Server | — |
 | InactiveWindowFix | Server | Server | — |
 | AerialGravity | — | Server | — |
