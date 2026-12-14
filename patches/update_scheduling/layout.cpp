@@ -73,7 +73,7 @@ std::optional<Layout> select_layout(std::string_view profile) {
         kHostTurn = 0x01BA8798;
         kTurnRate = 0x01A64B54;
         kNetworkTime = 0x01BA3D60;
-        kAllocateObjectState = 0x001F45D0;
+        kAllocateObjectState = 0x001B46C0;
         kFreeObjectState = 0x001B4770;
         kNetworkCreate = 0x001B2430;
     }
