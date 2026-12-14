@@ -6,7 +6,7 @@
 namespace fc_plugins::selfhost_tps {
 namespace {
     
-// Raises the hardcoded selfhost turn rate from 20 to 30 TPS
+// Raises the hardcoded selfhost turn rate from 20 to 30 Tps
 
 class Handler {
   public:
@@ -32,11 +32,10 @@ class Handler {
 
 fc::Patch definition() {
     return fc::Patch{.id = "SelfhostTps",
-                    .description = "Sets your Server TPS to 30 instead of 20 when Selfhosting a game.",
+                    .description = "Patches your selfhost to run at 30 Tps instead of 20.",
                     .category = "Server",
                     .enabled = true,
                     .variants = {fc::variant<Handler>({"BF2.Steam.59EDE353", "BF2.GOG.59EDF52B"}, fc::Role::Client)}};
 }
 
 } // namespace fc_plugins::selfhost_tps
-

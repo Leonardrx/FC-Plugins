@@ -38,7 +38,7 @@ Gameplay and networking fixes.
 | [DirectTransport](patches/direct_transport) | Restores direct UDP connections instead of using GalaxyPeer for game traffic. |
 | [SaberSoundFix](patches/saber_sound_fix) | Prevents lightsaber ignition and shutdown sounds from being cut off. |
 | [FootstepTrackingFix](patches/footstep_tracking_fix) | Prevents duplicated footstep sounds particularly when landing. |
-| [SelfhostTps](patches/selfhost_tps) | Patches your selfhost to run at 30 TPS instead of 20. |
+| [SelfhostTps](patches/selfhost_tps) | Patches your selfhost to run at 30 Tps instead of 20. |
 
 | Patch | Steam | GOG | Mod Tools |
 | --- | --- | --- | --- |
