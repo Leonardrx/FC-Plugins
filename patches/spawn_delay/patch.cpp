@@ -82,10 +82,9 @@ fc::Patch definition(fc::Role role) {
         .description = "Sets the default delay between team spawn waves.",
         .enabled = true,
         .settings = fc::settings<Handler::Settings>({fc::setting("Seconds", &Handler::Settings::seconds,
-                                                                 "Seconds between team spawn waves; mission scripts may override this.\n"
-                                                                 "0 removes the wave delay; other spawn requirements still apply.")
+                                                                 "Seconds between team spawn waves; mission scripts may override this.\n")
                                                          .environment("SPAWN_TIMER")
-                                                         .range(0.0F, std::numeric_limits<float>::max())}),
+                                                         .range(0.3F, std::numeric_limits<float>::max())}),
         .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
 
     if (role == fc::Role::Client) {
