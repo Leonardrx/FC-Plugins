@@ -118,13 +118,21 @@ class Handler {
 
 } // namespace
 
-fc::Patch definition() {
-    return fc::Patch{.id = "InfiniteSprintPatch",
-                     .description =
-                         "Fixes the infinite sprint bug where players can glitch their stamina bar to run without losing stamina.",
-                     .category = "Multiplayer",
-                     .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+fc::Patch definition(fc::Role role) {
+    fc::Patch patch{
+                .id = "InfiniteSprintPatch",
+                .description = "Fixes the infinite sprint bug where players can glitch their stamina bar to run without losing stamina.",
+                .enabled = true,
+                .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+    
+    if (role == fc::Role::Client) {
+        patch.category = "Selfhost";
+    }
+    else {
+        patch.category = "Multiplayer";
+    }
+
+    return patch;
 }
 
 } // namespace fc_plugins::infinite_sprint_patch

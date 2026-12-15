@@ -192,12 +192,20 @@ class Handler {
 
 } // namespace
 
-fc::Patch definition() {
-    return fc::Patch{.id = "WaitlateGrace",
-                     .description = "Enables waitlate and sets its grace from the simulation turn rate.",
-                     .category = "Networking",
-                     .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+fc::Patch definition(fc::Role role) {
+    fc::Patch patch{.id = "WaitlateGrace",
+                .description = "Enables waitlate and sets its grace from the simulation turn rate.",
+                .enabled = true,
+                .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+
+    if (role == fc::Role::Client) {
+        patch.category = "Selfhost";
+    }
+    else {
+        patch.category = "Networking";
+    }
+
+    return patch;
 }
 
 } // namespace fc_plugins::waitlate_grace

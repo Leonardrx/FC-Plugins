@@ -74,12 +74,21 @@ struct Handler {
 
 } // namespace
 
-fc::Patch definition() {
-    return fc::Patch{.id = "ObjectBudget",
-                     .description = "Give ordinary server updates more room for object state and nearby ordnance events.",
-                     .category = "Networking",
-                     .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+fc::Patch definition(fc::Role role) {
+    fc::Patch patch{
+                .id = "ObjectBudget",
+                .description = "Give ordinary server updates more room for object state and nearby ordnance events.",
+                .enabled = true,
+                .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+
+    if (role == fc::Role::Client) {
+        patch.category = "Selfhost";
+    }
+    else {
+        patch.category = "Networking";
+    }
+
+    return patch;
 }
 
 } // namespace fc_plugins::object_budget

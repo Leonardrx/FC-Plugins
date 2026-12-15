@@ -5,6 +5,6 @@
 namespace fc_plugins::distance_lag_fix {
 
 // Declares the nearest-player move limit correction for GOG dedicated servers.
-fc::Patch definition();
+fc::Patch definition(fc::Role role);
 
 } // namespace fc_plugins::distance_lag_fix

@@ -72,12 +72,21 @@ class Handler {
 
 } // namespace
 
-fc::Patch definition() {
-    return fc::Patch{.id = "SpeedpackPatch",
-                     .description = "Fixes the bug where players can throw glitched detpacks at very high speeds.",
-                     .category = "Multiplayer",
-                     .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+fc::Patch definition(fc::Role role) {
+    fc::Patch patch{
+                .id = "SpeedpackPatch",
+                .description = "Fixes the bug where players can throw glitched detpacks at very high speeds.",
+                .enabled = true,
+                .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+
+    if (role == fc::Role::Client) {
+        patch.category = "Selfhost";
+    }
+    else {
+        patch.category = "Multiplayer";
+    }
+
+    return patch;
 }
 
 } // namespace fc_plugins::speedpack_patch

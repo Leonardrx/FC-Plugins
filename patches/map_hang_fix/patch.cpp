@@ -104,12 +104,21 @@ class Handler {
 
 } // namespace
 
-fc::Patch definition() {
-    return fc::Patch{.id = "MapHangFix",
-                     .description = "Prevents the server from getting stuck in-between maps waiting for client packets.",
-                     .category = "Server",
-                     .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+fc::Patch definition(fc::Role role) {
+    fc::Patch patch{
+                .id = "MapHangFix",
+                .description = "Prevents the server from getting stuck in-between maps waiting for client packets.",
+                .enabled = true,
+                .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+
+    if (role == fc::Role::Client) {
+        patch.category = "Selfhost";
+    }
+    else {
+        patch.category = "Server";
+    }
+
+    return patch;
 }
 
 } // namespace fc_plugins::map_hang_fix

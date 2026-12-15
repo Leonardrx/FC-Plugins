@@ -54,12 +54,21 @@ struct Handler {
 
 } // namespace
 
-fc::Patch definition() {
-    return fc::Patch{.id = "DistanceLagFix",
-                     .description = "Increases the default player move limit from 5 to 32.",
-                     .category = "Networking",
-                     .enabled = true,
-                     .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+fc::Patch definition(fc::Role role) {
+    fc::Patch patch{
+                .id = "DistanceLagFix",
+                .description = "Increases the default player move limit from 5 to 32.",
+                .enabled = true,
+                .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+
+    if (role == fc::Role::Client) {
+        patch.category = "Selfhost";
+    }
+    else {
+        patch.category = "Networking";
+    }
+
+    return patch;
 }
 
 } // namespace fc_plugins::distance_lag_fix

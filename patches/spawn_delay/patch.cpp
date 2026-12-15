@@ -76,11 +76,10 @@ class Handler {
 
 } // namespace
 
-fc::Patch definition() {
-    return fc::Patch{
+fc::Patch definition(fc::Role role) {
+    fc::Patch patch{
         .id = "SpawnDelay",
         .description = "Sets the default delay between team spawn waves.",
-        .category = "Server",
         .enabled = true,
         .settings = fc::settings<Handler::Settings>({fc::setting("Seconds", &Handler::Settings::seconds,
                                                                  "Seconds between team spawn waves; mission scripts may override this.\n"
@@ -88,6 +87,15 @@ fc::Patch definition() {
                                                          .environment("SPAWN_TIMER")
                                                          .range(0.0F, std::numeric_limits<float>::max())}),
         .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+
+    if (role == fc::Role::Client) {
+        patch.category = "Selfhost";
+    }
+    else {
+        patch.category = "Server";
+    }
+
+    return patch;
 }
 
 } // namespace fc_plugins::spawn_delay

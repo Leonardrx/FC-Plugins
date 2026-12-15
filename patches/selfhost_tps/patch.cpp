@@ -33,7 +33,7 @@ class Handler {
 fc::Patch definition() {
     return fc::Patch{.id = "SelfhostTps",
                     .description = "Patches your selfhost to run at 30 Tps instead of 20.",
-                    .category = "Server",
+                    .category = "Selfhost",
                     .enabled = true,
                     .variants = {fc::variant<Handler>({"BF2.Steam.59EDE353", "BF2.GOG.59EDF52B"}, fc::Role::Client)}};
 }

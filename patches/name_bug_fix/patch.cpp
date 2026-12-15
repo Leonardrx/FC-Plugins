@@ -87,14 +87,21 @@ class Handler {
 
 } // namespace
 
-fc::Patch definition() {
-    return fc::Patch{
+fc::Patch definition(fc::Role role) {
+    fc::Patch patch{
         .id = "NameBugFix",
-        .description =
-            "Fixes the bug where players that leave during warmup are not properly cleaned up and another player can inherit their name.",
-        .category = "Server",
+        .description = "Fixes the bug where players that leave during warmup are not properly cleaned up and another player can inherit their name.",
         .enabled = true,
         .variants = {fc::variant<Handler>({"BF2.GOG.59EDF52B", "BF2.Steam.59EDE353"}, fc::Role::All)}};
+
+    if (role == fc::Role::Client) {
+        patch.category = "Selfhost";
+    }
+    else {
+        patch.category = "Server";
+    }
+
+    return patch;
 }
 
 } // namespace fc_plugins::name_bug_fix
